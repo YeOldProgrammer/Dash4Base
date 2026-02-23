@@ -29,9 +29,12 @@ MAIL_PASSWORD=
 MAIL_USE_TLS=False
 MAIL_USE_SSL=False
 MAIL_DEFAULT_SENDER=noreply@example.com
+MAIL_SUBJECT_PREFIX=
 MAX_FAILED_LOGINS_15_MIN=5
 MAX_FAILED_LOGINS_2_HOURS=10
 DASH_SUPPRESS_CALLBACK_EXCEPTIONS=True
+DASH_CALLBACK_DEBUG=True
+ENV_NAME=dev
 """
     with open(config_path, 'w') as f:
         f.write(default_config)
@@ -41,6 +44,7 @@ load_dotenv(dotenv_path=config_path)
 
 class Settings(BaseSettings):
     # Critical environment variables
+    ENV_NAME: str = Field(..., validation_alias='ENV_NAME')
     SECRET_KEY: str = Field(..., validation_alias='SECRET_KEY')
     DATABASE_URL: str = Field(..., validation_alias='DATABASE_URL')
 
@@ -64,6 +68,7 @@ class Settings(BaseSettings):
     MAIL_USE_TLS: bool = Field(False, validation_alias='MAIL_USE_TLS')
     MAIL_USE_SSL: bool = Field(False, validation_alias='MAIL_USE_SSL')
     MAIL_DEFAULT_SENDER: str = Field('noreply@example.com', validation_alias='MAIL_DEFAULT_SENDER')
+    MAIL_SUBJECT_PREFIX: str = Field(None, validation_alias='MAIL_SUBJECT_PREFIX')
 
     # Security Configuration
     MAX_FAILED_LOGINS_15_MIN: int = Field(5, validation_alias='MAX_FAILED_LOGINS_15_MIN')
@@ -71,6 +76,7 @@ class Settings(BaseSettings):
 
     # Dash Configuration
     DASH_SUPPRESS_CALLBACK_EXCEPTIONS: bool = Field(True, validation_alias='DASH_SUPPRESS_CALLBACK_EXCEPTIONS')
+    DASH_CALLBACK_DEBUG: bool = Field(False, validation_alias='DASH_CALLBACK_DEBUG')
 
     class Config:
         env_file = "instance/config.env"

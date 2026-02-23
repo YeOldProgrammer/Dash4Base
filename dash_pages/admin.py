@@ -5,33 +5,46 @@ from flask_login import current_user
 from utils.db_models import User, AccessLog
 from utils.extensions import db
 import pandas as pd
+from utils.config import settings
+from dash_helper import dash_helper_register
 
 dash.register_page(__name__)
 
+DASH_USER_TABLE_CONTAINER = 'user-table-container'
+DASH_INTERVAL_COMPONENT = 'interval-component'
+DASH_ACCESS_LOG_TABLE_CONTAINER = 'access-log-table-container'
+
 def layout():
-    if not current_user.is_authenticated:
-        return html.Div("Please login to access this page.")
+    if not current_user or not current_user.is_authenticated:
+        return html.Div([
+            html.Div("Please login to access this page."),
+            html.Div(id=DASH_USER_TABLE_CONTAINER, style={'display': 'none'}),  # hidden for compatibility
+            html.Div(id=DASH_ACCESS_LOG_TABLE_CONTAINER, style={'display': 'none'}),  # hidden for compatibility
+            dcc.Interval(id=DASH_INTERVAL_COMPONENT, max_intervals=0, interval=0, n_intervals=0)  # Do not refresh
+        ])
+
     if current_user.role != 'admin':
-        return html.Div("Access Denied: Admins only.")
+        return html.Div([
+            html.Div("Access Denied: Admins only."),
+            html.Div(id=DASH_USER_TABLE_CONTAINER, style={'display': 'none'}),  # hidden for compatibility
+            html.Div(id=DASH_ACCESS_LOG_TABLE_CONTAINER, style={'display': 'none'}),  # hidden for compatibility
+            dcc.Interval(id=DASH_INTERVAL_COMPONENT, max_intervals=0, interval=0, n_intervals=0)  # Do not refresh
+        ])
 
     return html.Div([
         html.H1("Admin Dashboard"),
         
         html.H3("User Management"),
-        html.Div(id='user-table-container'),
+        html.Div(id=DASH_USER_TABLE_CONTAINER),
         html.Br(),
         
         html.H3("Access Logs"),
-        html.Div(id='access-log-table-container'),
+        html.Div(id=DASH_ACCESS_LOG_TABLE_CONTAINER),
         
-        dcc.Interval(id='interval-component', interval=60*1000, n_intervals=0) # Refresh every minute
+        dcc.Interval(id=DASH_INTERVAL_COMPONENT, interval=60*1000, n_intervals=0) # Refresh every minute
     ])
 
-@callback(
-    Output('user-table-container', 'children'),
-    Input('interval-component', 'n_intervals')
-)
-def update_user_table(n):
+def update_user_table(dh):
     if not current_user.is_authenticated or current_user.role != 'admin':
         return ""
         
@@ -47,19 +60,16 @@ def update_user_table(n):
             'Last Login': u.last_login,
             'Failed Logins': u.last_failed_login
         })
-    
-    return dash_table.DataTable(
+
+    dh.set(DASH_USER_TABLE_CONTAINER, dash_table.DataTable(
         data=data,
         columns=[{'name': i, 'id': i} for i in ['ID', 'Username', 'Email', 'Role', 'Confirmed', 'Last Login', 'Failed Logins']],
         page_size=10,
         style_table={'overflowX': 'auto'},
-    )
+    ))
 
-@callback(
-    Output('access-log-table-container', 'children'),
-    Input('interval-component', 'n_intervals')
-)
-def update_access_log_table(n):
+
+def update_access_log_table(dh):
     if not current_user.is_authenticated or current_user.role != 'admin':
         return ""
         
@@ -75,10 +85,27 @@ def update_access_log_table(n):
             'Timestamp': l.timestamp,
             'Success': l.success
         })
-    
-    return dash_table.DataTable(
+
+    dh.set(DASH_ACCESS_LOG_TABLE_CONTAINER, dash_table.DataTable(
         data=data,
         columns=[{'name': i, 'id': i} for i in ['ID', 'User ID', 'Username', 'Action', 'IP Address', 'Timestamp', 'Success']],
         page_size=10,
         style_table={'overflowX': 'auto'},
-    )
+    ))
+
+
+dash_helper_register(Output(DASH_USER_TABLE_CONTAINER, 'children'),
+                     Input(DASH_INTERVAL_COMPONENT, 'n_intervals', allow_optional=True),
+                     callback_name='update_user_table',
+                     debug=settings.DASH_CALLBACK_DEBUG,
+                     func=update_user_table,
+                     layout=layout
+                     )
+
+dash_helper_register(Output(DASH_ACCESS_LOG_TABLE_CONTAINER, 'children'),
+                     Input(DASH_INTERVAL_COMPONENT, 'n_intervals', allow_optional=True),
+                     callback_name='update_access_log_table',
+                     debug=settings.DASH_CALLBACK_DEBUG,
+                     func=update_access_log_table,
+                     layout=layout
+                     )

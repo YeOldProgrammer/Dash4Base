@@ -56,10 +56,18 @@ app = Dash(__name__,
 
 def get_navbar():
     links = []
+    page_links = []
     for page in dash.page_registry.values():
-        links.append(dbc.NavItem(dbc.NavLink(page['name'], href=page["relative_path"])))
-    
+        page_links.append(dbc.DropdownMenuItem(dbc.NavLink(page['name'], href=page["relative_path"])))
+
     if current_user.is_authenticated:
+        links.append(dbc.DropdownMenu(
+            children=page_links,
+            nav=True,
+            in_navbar=True,
+            label='Pages',
+        ))
+
         links.append(dbc.DropdownMenu(
             children=[
                 dbc.DropdownMenuItem("Profile", href="/profile"),

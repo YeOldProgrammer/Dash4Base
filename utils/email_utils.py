@@ -2,15 +2,39 @@ from flask import url_for, flash
 from flask_mail import Message
 from .extensions import mail
 from .db_models import User
+from utils.config import settings
 import logging
+
+
+def format_subject(subject):
+    if settings.MAIL_SUBJECT_PREFIX:
+        mail_subject = settings.MAIL_SUBJECT_PREFIX + ': ' + subject
+    else:
+        mail_subject = subject
+    return mail_subject
+
+
+def format_message(html_content):
+    html_message = f"""
+<HTML>
+  <BODY>
+    {html_content}
+    <font size=-2>This email was generated in the '{settings.ENV_NAME}' environment.</font>
+  </BODY>
+</HTML>
+"""
+
+    return html_message
+
 
 def send_confirmation_email(user):
     token = user.get_confirmation_token()
     confirm_url = url_for('confirm_email', token=token, _external=True)
-    html_content = f'<p>Please click the link to confirm your email: <a href="{confirm_url}">{confirm_url}</a></p>'
-    msg = Message('Confirm Your Email', recipients=[user.email], html=html_content)
+    html_content = format_message(f'<p>Please click this <a href="{confirm_url}">link</a> to confirm your email.</p>')
+    msg = Message(format_subject('Confirm Your Email'), recipients=[user.email], html=html_content)
     try:
         mail.send(msg)
+        logging.info(f"Sent confirmation email to '{user.email}' token='{token}'")
         return True
     except Exception as e:
         logging.error(f"Failed to send confirmation email: {e}")
@@ -19,10 +43,11 @@ def send_confirmation_email(user):
 def send_password_reset_email(user):
     token = user.get_reset_password_token()
     reset_url = url_for('reset_password', token=token, _external=True)
-    html_content = f'<p>To reset your password, click the following link: <a href="{reset_url}">{reset_url}</a></p>'
-    msg = Message('Password Reset Request', recipients=[user.email], html=html_content)
+    html_content = format_message(f'<p>To reset your password, click this <a href="{reset_url}">link</a>.</p>')
+    msg = Message(format_subject('Password Reset Request'), recipients=[user.email], html=html_content)
     try:
         mail.send(msg)
+        logging.info(f"Sent password reset email to '{user.email}' token='{token}'")
         return True
     except Exception as e:
         logging.error(f"Failed to send password reset email: {e}")
@@ -38,10 +63,11 @@ def send_account_attempt_email(email):
     if user:
         token = user.get_reset_password_token()
         reset_url = url_for('reset_password', token=token, _external=True)
-        html_content = f'<p>Someone attempted to register with your email address. If this was you, you can reset your password here: <a href="{reset_url}">{reset_url}</a></p>'
-        msg = Message('Account Registration Attempt', recipients=[email], html=html_content)
+        html_content = format_message(f'<p>Someone attempted to register with your email address. If this was you, you can reset your password <a href="{reset_url}">here</a>.</p>')
+        msg = Message(format_subject('Account Registration Attempt'), recipients=[email], html=html_content)
         try:
             mail.send(msg)
+            logging.info(f"Sent account attempt email to '{email}' token='{token}'")
             return True
         except Exception as e:
             logging.error(f"Failed to send account attempt email: {e}")

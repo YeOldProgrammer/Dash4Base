@@ -25,7 +25,8 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(log_record)
 
 def setup_logging():
-    log_level = getattr(logging, settings.LOG_LEVEL.upper(), logging.DEBUG)
+    log_level_str = settings.LOG_LEVEL.upper()
+    log_level = getattr(logging, log_level_str, logging.DEBUG)
     log_format = settings.LOG_FORMAT
     log_file_path = settings.LOG_FILE_PATH
     log_rollover_hour = settings.LOG_ROLLOVER_HOUR
@@ -69,4 +70,5 @@ def setup_logging():
     logger.addHandler(file_handler)
     logger.addHandler(console_handler)
 
-    logging.info("Logging initialized")
+    logging.info("Logging initialized (level=%s)", log_level)
+    logging.debug("Debug logging enabled")
