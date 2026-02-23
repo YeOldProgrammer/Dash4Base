@@ -1,0 +1,41 @@
+Use the following sequence of prompts with Gemini Code Assist (or another LLM) to generate a Dash 4.0 Flask application.  The project features user authentication, role-based access control, email confirmation, and a modular Dash page structure using the dash pages logic.
+
+- Each page should be placed in the /pages directory
+- configuration
+  - all configuration should be placed from environment variables
+  - python-dotenv should be used to load env vars from a file
+  - at the start of the application, check to make sure all critical environment variables are defined, if not throw an exception.   Non critical environment variables should have a default value defined if they are not found.
+  - place configuration data in a /instance/config.env directory
+  - place a file to hold the config information in /utils/config.py
+- Web Server
+  - provide an environment variable to determine what type of webserver to use (default to the flask debug server, but also add an option to use the cheroot webserver)
+  - add an environment variable to define the IP to listen to (default to 0.0.0.0)
+  - add an environment variable to define the port to listen to (default to 8080)
+- DASH app
+  - use modern advancements in dash (version 4.0)
+  - use dash pages to create a multi-page app.  Place pages in the /dash_pages directory
+- DB
+  - use SQL Alchemy to manage the DB
+  - add an environment variable to define the type of DB to use (by default use SQLite, but add an option to use postgres)
+  - add alembic to support DB migrations
+  - if using a SQLite DB, place the db file in /instance/app_db.sqlite
+  - place DB initialization / setup code in the /utils/db_logic.py to minimize the amount of code in app.py
+- logging
+  - All access to the application should be logged. 
+    - all logs that are specific to a user should include the user ID
+    - login/logout attempts should be logged at the INFO logging level as well as logging access to a DB table
+    - all other page access should be logged at the DEBUG logging level
+  - all significant events (including exceptions) should be logged
+  - logs should contain date, time, module name, log level, file name, line number and user name (if available)
+  - a configuration option should be present to control if logs should be done in JSON or plain text
+  - log to both stdout and to a log file in /instance/logs/app.log
+  - the log should roll over once every day
+  - add an environment variable to control hour the log should roll over
+  - add an environment variable to control how many log backups to keep
+  - place the log initialization logic in /utils/app_logging.py to minimize the amount of code in app.py
+- add all python packages used to a requirements.txt file, include the current package level if possible
+- add a .gitignore page
+- add a readme.md page documenting the project
+- project should use pydantic
+- project should use best python and dash practices
+- project should use best security practicies
