@@ -70,5 +70,6 @@ def setup_logging():
     logger.addHandler(file_handler)
     logger.addHandler(console_handler)
 
-    logging.info("Logging initialized (level=%s)", log_level)
-    logging.debug("Debug logging enabled")
+    LOGGER = logging.getLogger('log_init')
+    LOGGER.info("Logging initialized (level=%s)", log_level)
+    LOGGER.debug("Debug logging enabled")

@@ -2,7 +2,6 @@ import dash
 from dash import html, dcc, callback, Output, Input, State
 import dash_bootstrap_components as dbc
 from flask_login import current_user
-from utils.db_models import User
 from utils.extensions import db
 from dash_helper import dash_helper_register
 from utils.config import settings
@@ -19,6 +18,7 @@ def layout():
         return html.Div([
             html.Div("Please login to access this page."),
             dbc.Input(id=DASH_UPDATE_EMAIL, style={'display': 'none'}),  # hidden for compatibility
+            dbc.Button(id=DASH_UPDATE_INPUT, style={'display': 'none'}),  # hidden for compatibility
             html.Div(id=DASH_UPDATE_OUTPUT, style={'display': 'none'})  # hidden for compatibility
             ])
 
@@ -38,7 +38,7 @@ def layout():
     ])
 
 
-def update_profile(dh):
+def cb_update_profile(dh):
     n_clicks = dh.get(DASH_UPDATE_INPUT)
     new_email = dh.get(DASH_UPDATE_EMAIL)
 
@@ -60,8 +60,8 @@ def update_profile(dh):
 dash_helper_register(Output(DASH_UPDATE_OUTPUT, 'children'),
                      Input(DASH_UPDATE_INPUT, 'n_clicks'),
                      State(DASH_UPDATE_EMAIL, 'value'),
-                     callback_name='update_profile',
-                     debug=settings.DASH_CALLBACK_DEBUG,
-                     func=update_profile,
+                     debug=settings.DASH_CALLBACK_DEBUG_REGISTER,
+                     log_on_exit=settings.DASH_CALLBACK_DEBUG_EXECUTE,
+                     func=cb_update_profile,
                      layout=layout
                      )

@@ -23,10 +23,14 @@ DASH App
     - each dash page should be able to be configured to not require a login or to require a login or to require a login with a specific role assigned to it.
   - a page should exist that is only accessible to users with the 'admin' role assigned.   This page will allow the admin to get information about access to the application
     - which users have access and what roles they have, last time they logged in, if they have a pending access request, what their e-mail address is.   Have an option to trigger a password reset for them.
+    - password reset token should only be valid for a set number of minutes
+    - add environment variables to define the number of minutes a token is alive for
+    - only the most recently sent password reset should work.   Ignore previous ones.
     - Ideally this would call the same logic as the login logic and the cli logic to set/reset passwords.
     - There should be an option to assign a role to a user (ideally should use the same logic as the same CLI command)
     - See which users have the most usage on the site (not just logins)
   - a page should exist that allows each user to update information associated with their account
+  - if adding end flask end-points to handle authentication, these should be placed in their own file to minimize the size of the app.py file 
   - add environment variables to define the maximum number of failed logins in a 15 minute window
   - add environment variables to define the maximum number of failed logins in a 2 hour window, after which an admin will need to reset
 
@@ -55,5 +59,8 @@ DASH App
 - Add a flask CLI to allow commands to be run
   - reset a users password
   - change the role assigned to a user
+  - list users
+  - use tabulate to list the output of all tabular data
+  - all CLI commands should be in their own file, to minimize the size of the app.py file
 
-- project should use best security practicies
+- project should use best security practices

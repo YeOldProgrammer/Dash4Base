@@ -33,7 +33,8 @@ MAIL_SUBJECT_PREFIX=
 MAX_FAILED_LOGINS_15_MIN=5
 MAX_FAILED_LOGINS_2_HOURS=10
 DASH_SUPPRESS_CALLBACK_EXCEPTIONS=True
-DASH_CALLBACK_DEBUG=True
+DASH_CALLBACK_DEBUG_REGISTER=False
+DASH_CALLBACK_DEBUG_EXECUTE=False
 ENV_NAME=dev
 """
     with open(config_path, 'w') as f:
@@ -76,7 +77,8 @@ class Settings(BaseSettings):
 
     # Dash Configuration
     DASH_SUPPRESS_CALLBACK_EXCEPTIONS: bool = Field(True, validation_alias='DASH_SUPPRESS_CALLBACK_EXCEPTIONS')
-    DASH_CALLBACK_DEBUG: bool = Field(False, validation_alias='DASH_CALLBACK_DEBUG')
+    DASH_CALLBACK_DEBUG_REGISTER: bool = Field(False, validation_alias='DASH_CALLBACK_DEBUG_REGISTER')
+    DASH_CALLBACK_DEBUG_EXECUTE: bool = Field(False, validation_alias='DASH_CALLBACK_DEBUG_EXECUTE')
 
     class Config:
         env_file = "instance/config.env"

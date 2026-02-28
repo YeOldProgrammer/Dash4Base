@@ -1,5 +1,5 @@
 import dash
-from dash import html, dcc, callback, Output, Input
+from dash import html, dcc, Output, Input
 from flask_login import current_user
 from dash_helper import dash_helper_register
 from utils.config import settings
@@ -33,15 +33,15 @@ def layout():
     ])
 
 
-def update_city_selected(dh):
+def cb_update_city_selected(dh):
     input_value = dh.get(DASH_ANALYTICS_INPUT)
     dh.set(DASH_ANALYTICS_OUTPUT, f'You selected: {input_value}')
 
 
 dash_helper_register(Output(DASH_ANALYTICS_OUTPUT, 'children'),
                      Input(DASH_ANALYTICS_INPUT, 'value'),
-                     callback_name='update_city_selected',
-                     debug=settings.DASH_CALLBACK_DEBUG,
-                     func=update_city_selected,
+                     debug=settings.DASH_CALLBACK_DEBUG_REGISTER,
+                     log_on_exit=settings.DASH_CALLBACK_DEBUG_EXECUTE,
+                     func=cb_update_city_selected,
                      layout=layout
                      )

@@ -45,6 +45,40 @@ This project is a Dash 4.0 application integrated with Flask, featuring user aut
     python app.py
     ```
 
+## CLI Commands
+
+The application includes several CLI commands to manage users and roles. Run these commands using `flask` or `python app.py`.
+
+### Create a User
+Creates a new user with the specified details.
+```bash
+flask create-user <username> <email> <password> <role>
+# Example:
+flask create-user admin admin@example.com securepass123 admin
+```
+
+### Reset Password
+Resets the password for an existing user.
+```bash
+flask reset-password <username> <new_password>
+# Example:
+flask reset-password admin newsecurepass456
+```
+
+### Change User Role
+Changes the role of an existing user.
+```bash
+flask change-role <username> <new_role>
+# Example:
+flask change-role admin user
+```
+
+### List Users
+Lists all registered users with their ID, username, email, role, and confirmation status.
+```bash
+flask list-users
+```
+
 ## Project Structure
 
 - `/dash_pages`: Dash pages for the application.
