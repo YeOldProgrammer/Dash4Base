@@ -65,7 +65,8 @@ def get_navbar():
     top_links = []
     page_links = []
     for page in dash.page_registry.values():
-        page_links.append(dbc.DropdownMenuItem(page['name'], href=page["relative_path"]))
+        if page.get('user_index', False) is True:
+            page_links.append(dbc.DropdownMenuItem(page['name'], href=page["relative_path"]))
 
     if current_user.is_authenticated:
         top_links.append(dbc.DropdownMenuItem(divider=True))

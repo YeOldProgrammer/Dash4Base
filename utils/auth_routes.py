@@ -16,7 +16,7 @@ REGISTER_TEMPLATE = '''
     {% extends "base_auth.html" %}
     {% block content %}
     <h2>Register</h2>
-    <form method="post">
+    <form method="post" onsubmit="document.getElementById('register-btn').disabled = true;">
         <div class="mb-3">
             <label for="username" class="form-label">Username</label>
             <input type="text" class="form-control" id="username" name="username" required value="{{ request.form.username }}">
@@ -33,7 +33,7 @@ REGISTER_TEMPLATE = '''
             <label for="confirm_password" class="form-label">Confirm Password</label>
             <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
         </div>
-        <button type="submit" class="btn btn-primary">Register</button>
+        <button type="submit" id="register-btn" class="btn btn-primary">Register</button>
     </form>
     <p class="mt-3">Already have an account? <a href="/login">Login</a></p>
     {% endblock %}
@@ -43,7 +43,7 @@ LOGIN_TEMPLATE = '''
     {% extends "base_auth.html" %}
     {% block content %}
     <h2>Login</h2>
-    <form method="post">
+    <form method="post" onsubmit="document.getElementById('login-btn').disabled = true;">
         <div class="mb-3">
             <label for="username" class="form-label">Username</label>
             <input type="text" class="form-control" id="username" name="username" required value="{{ request.form.username }}">
@@ -52,7 +52,7 @@ LOGIN_TEMPLATE = '''
             <label for="password" class="form-label">Password</label>
             <input type="password" class="form-control" id="password" name="password" required>
         </div>
-        <button type="submit" class="btn btn-primary">Login</button>
+        <button type="submit" id="login-btn" class="btn btn-primary">Login</button>
     </form>
     <p class="mt-3">Don't have an account? <a href="/register">Register</a></p>
     <p>Forgot Password? <a href="/reset_password_request">Reset Password</a></p>
@@ -63,12 +63,12 @@ RESET_PASSWORD_REQUEST_TEMPLATE = '''
     {% extends "base_auth.html" %}
     {% block content %}
     <h2>Reset Password</h2>
-    <form method="post">
+    <form method="post" onsubmit="document.getElementById('reset-request-btn').disabled = true;">
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
             <input type="email" class="form-control" id="email" name="email" required>
         </div>
-        <button type="submit" class="btn btn-primary">Request Password Reset</button>
+        <button type="submit" id="reset-request-btn" class="btn btn-primary">Request Password Reset</button>
     </form>
     {% endblock %}
 '''
@@ -77,7 +77,7 @@ RESET_PASSWORD_TEMPLATE = '''
     {% extends "base_auth.html" %}
     {% block content %}
     <h2>Reset Password</h2>
-    <form method="post">
+    <form method="post" onsubmit="document.getElementById('reset-btn').disabled = true;">
         <div class="mb-3">
             <label for="password" class="form-label">New Password</label>
             <input type="password" class="form-control" id="password" name="password" required>
@@ -86,7 +86,7 @@ RESET_PASSWORD_TEMPLATE = '''
             <label for="confirm_password" class="form-label">Confirm New Password</label>
             <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
         </div>
-        <button type="submit" class="btn btn-primary">Reset Password</button>
+        <button type="submit" id="reset-btn" class="btn btn-primary">Reset Password</button>
     </form>
     {% endblock %}
 '''
@@ -112,7 +112,7 @@ def register():
             confirm_password = request.form.get('confirm_password')
 
             if password != confirm_password:
-                flash('Password must be at least 8 characters long.')
+                flash('Passwords do not match.')
                 LOGGER.warning(f"Unable to register user - username '{username}' ({email}) passwords do not match")
                 return render_template_string(REGISTER_TEMPLATE)
 

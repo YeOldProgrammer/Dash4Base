@@ -4,7 +4,7 @@ from flask_login import current_user
 from dash_helper import dash_helper_register
 from utils.config import settings
 
-dash.register_page(__name__)
+dash.register_page(__name__, user_index=True)
 
 DASH_ANALYTICS_INPUT = 'analytics-input'
 DASH_ANALYTICS_OUTPUT = 'analytics-output'

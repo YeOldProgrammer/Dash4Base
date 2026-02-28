@@ -2,7 +2,7 @@ import dash
 from dash import html
 from flask_login import current_user
 
-dash.register_page(__name__, path='/')
+dash.register_page(__name__, path='/', user_index=True)
 
 def layout():
     if current_user.is_authenticated:
